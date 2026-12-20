@@ -320,7 +320,7 @@ pre.tmpl{background:var(--panel);border:1px solid var(--border2);border-radius:1
       </nav>
       <nav class="sidegrp" aria-label="Instalación">
         <div class="sideh">Instalación</div>
-        <button class="btn sideitem" id="menuInstall" title="Abrir como aplicación independiente" style="justify-content:center"><svg class="ic big" aria-hidden="true"><use href="#i-star"></use></svg></button>
+        <button class="btn sideitem" id="menuInstall" title="Abrir como aplicación independiente" style="justify-content:center;display:flex;align-items:center;padding:12px;border-radius:12px"><img src="icon-install.png" alt="Instalar" style="width:48px;height:48px;border-radius:10px;object-fit:contain"></button>
       </nav>
       <div class="sidefoot" aria-label="Base de datos">
         <span class="dbicon ok" id="dbIcon" role="img" aria-label="Estado de la base de datos" title="BD: almacenamiento interno activo"><svg class="ic" aria-hidden="true"><use href="#i-db"></use></svg><i class="dbdot"></i></span>
@@ -344,7 +344,7 @@ pre.tmpl{background:var(--panel);border:1px solid var(--border2);border-radius:1
 <script>
 'use strict';
 var LS_KEY = '***';
-var APP_VER = '4.31';
+var APP_VER = '4.32';
 function $(id){ return document.getElementById(id); }
 function ic(n, cls){ return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"></use></svg>'; }
 var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
