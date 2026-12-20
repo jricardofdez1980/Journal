@@ -1343,16 +1343,29 @@ function openDBModal(){
   $('dbClose').onclick=closeModal;
 }
 function initLocalDB(){
-  var b=$('btnDB'); if(b) b.onclick=openDBModal;
-  connectLocal(); /* espejo interno: Activo inmediato, sobrevive a reinicios */
-  tryRootDB().then(function(ok){ if(ok) return; return legacyDBChain(); });
+  try{
+    var b=$('btnDB'); if(b) b.onclick=openDBModal;
+    connectLocal(); /* espejo interno: Activo inmediato, sobrevive a reinicios */
+    /* tryRootDB puede fallar en GitHub Pages (no existe journal_db.json):
+       si falla, la app sigue funcionando con localStorage */
+    tryRootDB().then(function(ok){ if(ok) return; return legacyDBChain(); }).catch(function(e){
+      console.warn('[Journal] DB remota falló (sin problema, localStorage activo):', e);
+    });
+  }catch(e){
+    console.warn('[Journal] initLocalDB error (sin problema, localStorage activo):', e);
+  }
 }
 /* BD de la carpeta por HTTP: solo existe cuando la app se sirve por http(s)
    (journal_server.py). fetch/PUT mismo origen: sin permisos
    ni dialogos, y el archivo es el mismo de la raiz de la carpeta. */
 function tryRootDB(){
-  if(!(location.protocol==='http:'||location.protocol==='https:')) return Promise.resolve(false);
-  return httpRead().then(function(ok){ return ok?true:httpCreate(); });
+  try{
+    if(!(location.protocol==='http:'||location.protocol==='https:')) return Promise.resolve(false);
+    return httpRead().then(function(ok){ return ok?true:httpCreate(); });
+  }catch(e){
+    console.warn('[Journal] tryRootDB error:', e);
+    return Promise.resolve(false);
+  }
 }
 function httpRead(){
   return fetch('journal_db.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http-'+r.status); return r.text(); })
@@ -1413,14 +1426,19 @@ function connectLocal(){
 /* BD interna (OPFS): sin permisos, sobrevive reinicios del navegador.
    Se usa automáticamente si el usuario nunca eligió un archivo propio. */
 function connectOPFS(){
-  if(!(navigator.storage&&navigator.storage.getDirectory)){ dbStatus('no-soportado'); return Promise.resolve(); }
-  return navigator.storage.getDirectory().then(function(dir){
-    return dir.getFileHandle('journal_db.json',{create:true}).then(function(h){
-      if(!DB.list.some(function(e){ return e.opfs; })){ DB.list.push({name:'journal_db.json (interno)', handle:h, opfs:true}); saveDBList(); }
-      DB.handle=h;
-      readDBFile();
-    });
-  }).catch(function(){}); /* file:// bloquea OPFS: el espejo interno ya está activo */
+  try{
+    if(!(navigator.storage&&navigator.storage.getDirectory)){ dbStatus('no-soportado'); return Promise.resolve(); }
+    return navigator.storage.getDirectory().then(function(dir){
+      return dir.getFileHandle('journal_db.json',{create:true}).then(function(h){
+        if(!DB.list.some(function(e){ return e.opfs; })){ DB.list.push({name:'journal_db.json (interno)', handle:h, opfs:true}); saveDBList(); }
+        DB.handle=h;
+        readDBFile();
+      });
+    }).catch(function(){ /* OPFS no disponible en este contexto: localStorage sigue activo */ return Promise.resolve(); });
+  }catch(e){
+    console.warn('[Journal] OPFS no disponible:', e);
+    return Promise.resolve();
+  }
 }
 
 /* ---------- arranque ---------- */
