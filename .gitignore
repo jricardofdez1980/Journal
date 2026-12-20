@@ -1,0 +1,12 @@
+# No subir backups ni historial
+Backup/
+Historial de Transacciones/
+*.bak
+
+# Datos locales (se regeneran)
+journal_db.json
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db
