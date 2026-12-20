@@ -2,7 +2,7 @@
   "name": "Journal — Tu operativa",
   "short_name": "Journal",
   "description": "Trading journal for options and stocks",
-  "start_url": "./Journal_v4.31.htm?v=3",
+  "start_url": "./Journal_v4.32.htm?v=4",
   "display": "standalone",
   "background_color": "#0a0e14",
   "theme_color": "#0a0e14",
