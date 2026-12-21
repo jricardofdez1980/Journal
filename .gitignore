@@ -1,6 +1,8 @@
 # No subir backups ni historial
+backups/
 Backup/
 Historial de Transacciones/
+present_journal_skill.md
 *.bak
 
 # Datos locales (se regeneran)
